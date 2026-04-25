@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S.I.V.A. - Acceso de Seguridad</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 900: '#0f172a', 950: '#020617' },
+                        blue: { 500: '#3b82f6', 600: '#2563eb' },
+                        red: { 500: '#ef4444', 600: '#dc2626' }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-slate-950 min-h-screen flex items-center justify-center relative overflow-hidden text-slate-50 font-[Inter]">
+    
+    <!-- Background abstract shapes for glassmorphism -->
+    <div class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-blue-600 rounded-full mix-blend-multiply filter blur-[128px] opacity-20"></div>
+    <div class="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-[128px] opacity-20"></div>
+
+    <!-- Login Container -->
+    <div class="relative z-10 w-full max-w-md p-8">
+        <!-- Logo Section -->
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-900 border border-slate-700 shadow-lg mb-4 text-blue-500 text-3xl">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h1 class="text-3xl font-bold tracking-tight">S.I.V.A.</h1>
+            <p class="text-slate-400 text-sm mt-1 uppercase tracking-wider">Sistema de Inteligencia y Vigilancia Autónoma</p>
+        </div>
+
+        <!-- Glass Panel Form -->
+        <div class="glass-panel p-8 rounded-2xl shadow-2xl">
+            <h2 class="text-xl font-semibold mb-6 flex items-center">
+                <i class="fa-solid fa-lock text-slate-400 mr-3"></i> Acceso Restringido
+            </h2>
+            
+            <form id="loginForm" class="space-y-6">
+                <!-- IP Field -->
+                <div>
+                    <label for="ip_address" class="block text-sm font-medium text-slate-300 mb-2">Dirección IP de Terminal</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fa-solid fa-network-wired text-slate-500"></i>
+                        </div>
+                        <input type="text" id="ip_address" name="ip_address" required
+                            class="glass-input block w-full pl-10 pr-3 py-2.5 rounded-lg text-sm placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            placeholder="Ej. 192.168.1.100">
+                    </div>
+                    <div id="login-error" class="hidden mt-2 text-red-500 text-xs italic">
+                        IP no reconocida. Acceso denegado.
+                    </div>
+                </div>
+
+                <!-- Helper Text -->
+                <div class="bg-slate-800/50 border border-slate-700 rounded-lg p-4 text-xs text-slate-400">
+                    <p class="font-medium text-slate-300 mb-2"><i class="fa-solid fa-circle-info mr-1"></i> IPs autorizadas para simulación:</p>
+                    <ul class="list-disc pl-5 space-y-1.5">
+                        <li><span class="text-blue-400 font-mono bg-blue-900/30 px-1 py-0.5 rounded border border-blue-500/20">192.168.1.100</span> &rarr; Acceso a panel de <strong>Admin</strong></li>
+                        <li><span class="text-blue-400 font-mono bg-blue-900/30 px-1 py-0.5 rounded border border-blue-500/20">192.168.1.200</span> &rarr; Acceso a terminal de <strong>Guardia</strong></li>
+                    </ul>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn-transition w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 focus:ring-offset-slate-900">
+                    Verificar Conexión
+                </button>
+            </form>
+            
+            <!-- System Status -->
+            <div class="mt-8 pt-6 border-t border-slate-800 text-center">
+                <p class="text-xs text-slate-500 flex items-center justify-center">
+                    <span class="w-2 h-2 rounded-full bg-green-500 mr-2 animate-pulse"></span>
+                    Terminal de Conexión Segura v1.0
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = this.querySelector('button[type="submit"]');
+            const originalBtnHtml = btn.innerHTML;
+            const errorDiv = document.getElementById('login-error');
+            const ipVal = document.getElementById('ip_address').value.trim();
+
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Validando IP...';
+            btn.classList.add('opacity-75', 'cursor-not-allowed');
+            errorDiv.classList.add('hidden');
+            
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ip: ipVal })
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    btn.innerHTML = '<i class="fa-solid fa-check mr-2"></i> Conexión Establecida';
+                    btn.classList.replace('bg-blue-600', 'bg-green-600');
+                    btn.classList.replace('hover:bg-blue-500', 'bg-green-500');
+                    setTimeout(() => {
+                        if (data.rol === 'Admin') {
+                            window.location.href = 'admin.html';
+                        } else {
+                            window.location.href = 'guardia.html';
+                        }
+                    }, 500);
+                } else {
+                    btn.innerHTML = originalBtnHtml;
+                    btn.classList.remove('opacity-75', 'cursor-not-allowed');
+                    errorDiv.textContent = data.error || 'Acceso denegado.';
+                    errorDiv.classList.remove('hidden');
+                }
+            } catch (err) {
+                btn.innerHTML = originalBtnHtml;
+                btn.classList.remove('opacity-75', 'cursor-not-allowed');
+                errorDiv.textContent = 'Error de conexión con el servidor.';
+                errorDiv.classList.remove('hidden');
+                console.error(err);
+            }
+        });
+    </script>
+</body>
+</html>

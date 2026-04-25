@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S.I.V.A. - Enrolamiento Facial</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 800: '#1e293b', 900: '#0f172a', 950: '#020617' },
+                        blue: { 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb' },
+                        red: { 400: '#f87171', 500: '#ef4444', 600: '#dc2626' }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body class="bg-slate-950 min-h-screen text-slate-50 font-[Inter] flex">
+
+    <!-- Sidebar -->
+    <aside class="w-64 glass-panel border-r border-slate-800 flex flex-col h-screen sticky top-0 hidden md:flex">
+        <div class="p-6 flex items-center mb-4">
+            <div
+                class="w-10 h-10 rounded-lg bg-blue-600 text-white flex items-center justify-center text-xl mr-3 shadow-lg">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+                <h2 class="font-bold text-lg tracking-wide">S.I.V.A.</h2>
+                <span class="text-xs text-slate-400">Admin Panel</span>
+            </div>
+        </div>
+
+        <nav class="flex-1 px-4 space-y-2">
+            <a href="admin.html"
+                class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors">
+                <i class="fa-solid fa-chart-line w-5"></i> Dashboard
+            </a>
+            <a href="monitor.html"
+                class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors">
+                <i class="fa-solid fa-video w-5"></i> Monitor en Vivo
+            </a>
+            <a href="registro.html"
+                class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors">
+                <i class="fa-solid fa-user-plus w-5"></i> Enrolamiento
+            </a>
+            <a href="camaras.html"
+                class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors">
+                <i class="fa-solid fa-camera-security w-5"></i> Gestión de Cámaras
+            </a>
+            <a href="historial.html"
+                class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors">
+                <i class="fa-solid fa-clock-rotate-left w-5"></i> Historial de Detecciones
+            </a>
+            <a href="blacklist.html"
+                class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg border border-transparent text-red-500 hover:bg-red-900/20 hover:border-red-900/50 transition-colors mt-2">
+                <i class="fa-solid fa-skull-crossbones w-5"></i> Lista Negra
+            </a>
+            <a href="guardia.html"
+                class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors border-t border-slate-800 mt-4 pt-4">
+                <i class="fa-solid fa-exchange-alt w-5"></i> Vista Guardia
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-slate-800 flex items-center justify-center">
+            <button id="logout-btn"
+                class="text-xs text-slate-500 hover:text-slate-300 transition-colors flex items-center">
+                <i class="fa-solid fa-right-from-bracket mr-2"></i> Cerrar Sesión
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden">
+        <!-- Header -->
+        <header class="h-16 glass-panel border-b border-slate-800 flex items-center px-8 sticky top-0 z-10">
+            <i class="fa-solid fa-bars md:hidden text-slate-400 text-xl mr-4 cursor-pointer"></i>
+            <h1 class="text-xl font-semibold text-slate-100 flex items-center">
+                <i class="fa-solid fa-id-card-clip text-blue-500 mr-3"></i> Alta de Persona (Vector Facial)
+            </h1>
+        </header>
+
+        <!-- Scrollable Content -->
+        <div class="flex-1 overflow-y-auto p-8">
+            <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+                <!-- Left: Form Input -->
+                <div class="glass-panel p-8 rounded-xl border border-slate-800 shadow-lg h-fit">
+                    <h2 class="text-lg font-medium text-white mb-6 border-b border-slate-800 pb-4">
+                        Datos del Registro
+                    </h2>
+
+                    <form id="enrollment-form" class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Nombre Completo</label>
+                            <div class="relative">
+                                <i class="fa-regular fa-user absolute left-3 top-3 text-slate-500"></i>
+                                <input id="f-nombre" type="text" required
+                                    class="glass-input w-full pl-10 pr-3 py-2.5 rounded-lg text-sm bg-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                    placeholder="Ej. Juan Pérez">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-2">Tipo de Persona</label>
+                                <div class="relative">
+                                    <i class="fa-solid fa-tags absolute left-3 top-3 text-slate-500 z-10"></i>
+                                    <select id="f-tipo" required
+                                        class="glass-input w-full pl-10 pr-10 py-2.5 rounded-lg text-sm bg-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500 appearance-none"
+                                        onchange="toggleAdditionalFields()">
+                                        <option value="Residente">Residente</option>
+                                        <option value="Visitante">Visitante Frecuente</option>
+                                        <option value="Staff">Staff / Empleado</option>
+                                    </select>
+                                    <i
+                                        class="fa-solid fa-chevron-down absolute right-3 top-3 text-slate-500 pointer-events-none"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sección de Dependencia a Casa (Alumnos / Padres) -->
+                        <div id="section-casa"
+                            class="p-4 border border-slate-700/50 rounded-lg bg-slate-900/30 space-y-4">
+                            <h3 class="text-xs font-semibold text-blue-400 uppercase tracking-wider mb-2"><i
+                                    class="fa-solid fa-house mr-1"></i> Vinculación de Casa</h3>
+                            <div class="flex items-center space-x-2 mb-4">
+                                <input type="checkbox" id="f-crear-casa"
+                                    class="rounded text-blue-500 bg-slate-900 border-slate-700 focus:ring-blue-500"
+                                    onchange="toggleNewCasa()">
+                                <label for="f-crear-casa" class="text-sm text-slate-300">¿Registrar una nueva
+                                    Casa?</label>
+                            </div>
+
+                            <div id="casa-existente-fields">
+                                <label class="block text-sm font-medium text-slate-300 mb-2">ID Casa Existente</label>
+                                <div class="relative">
+                                    <i class="fa-solid fa-hashtag absolute left-3 top-3 text-slate-500"></i>
+                                    <input id="f-casa" type="number"
+                                        class="glass-input w-full pl-10 pr-3 py-2 rounded-lg text-sm bg-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                        placeholder="Ej. 1">
+                                </div>
+                            </div>
+
+                            <div id="casa-nueva-fields" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-300 mb-2">Nombre Titular</label>
+                                    <div class="relative">
+                                        <i class="fa-regular fa-user absolute left-3 top-3 text-slate-500"></i>
+                                        <input id="f-nombre-residente" type="text"
+                                            class="glass-input w-full pl-10 pr-3 py-2 rounded-lg text-sm bg-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                            placeholder="Nombre completo">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-300 mb-2">WhatsApp</label>
+                                    <div class="relative">
+                                        <i class="fa-brands fa-whatsapp absolute left-3 top-3 text-slate-500"></i>
+                                        <input id="f-whatsapp" type="text"
+                                            class="glass-input w-full pl-10 pr-3 py-2 rounded-lg text-sm bg-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                            placeholder="+52 ...">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sección de Staff (Sólo si es Staff) -->
+                        <div id="section-staff"
+                            class="hidden p-4 border border-slate-700/50 rounded-lg bg-slate-900/30 space-y-4">
+                            <h3 class="text-xs font-semibold text-blue-400 uppercase tracking-wider mb-2"><i
+                                    class="fa-solid fa-briefcase mr-1"></i> Detalles de Empleado 1:1</h3>
+                            <div class="grid grid-cols-1 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-300 mb-2">Empresa / Rol</label>
+                                    <div class="relative">
+                                        <i class="fa-solid fa-building absolute left-3 top-3 text-slate-500"></i>
+                                        <input id="f-empresa" type="text"
+                                            class="glass-input w-full pl-10 pr-3 py-2 rounded-lg text-sm bg-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                            placeholder="Ej. Limpieza S.A.">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-300 mb-2">H. Entrada</label>
+                                        <div class="relative">
+                                            <i class="fa-regular fa-clock absolute left-3 top-3 text-slate-500"></i>
+                                            <input id="f-hora-inicio" type="time"
+                                                class="glass-input w-full pl-10 pr-3 py-2 rounded-lg text-sm bg-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-300 mb-2">H. Salida</label>
+                                        <div class="relative">
+                                            <i class="fa-regular fa-clock absolute left-3 top-3 text-slate-500"></i>
+                                            <input id="f-hora-fin" type="time"
+                                                class="glass-input w-full pl-10 pr-3 py-2 rounded-lg text-sm bg-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Notas Adicionales</label>
+                            <textarea id="f-notas"
+                                class="glass-input w-full p-3 rounded-lg text-sm bg-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500 min-h-[100px]"
+                                placeholder="Vehículos, horarios, etc."></textarea>
+                        </div>
+
+                        <div class="bg-blue-900/10 border border-blue-500/20 rounded-lg p-4 mt-8 flex items-start">
+                            <i class="fa-solid fa-circle-info text-blue-400 mt-0.5 mr-3"></i>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                El vector facial generado será almacenado de forma encriptada en la tabla <code
+                                    class="bg-slate-800 px-1 py-0.5 rounded text-slate-300">Persona</code>. Para mayor
+                                precisión, asegúrese de que el rostro esté bien iluminado durante la captura.
+                            </p>
+                        </div>
+
+                        <button type="submit"
+                            class="btn-transition w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-500 mt-6"
+                            disabled id="save-btn">
+                            <i class="fa-solid fa-floppy-disk mr-2"></i> Guardar Registro
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Right: Facial Capture UI -->
+                <div class="glass-panel p-8 rounded-xl border border-slate-800 shadow-lg flex flex-col">
+                    <div class="flex justify-between items-center border-b border-slate-800 pb-4 mb-6">
+                        <h2 class="text-lg font-medium text-white">Captura Biométrica</h2>
+                        <button id="camera-toggle"
+                            class="btn-transition text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded transition-colors">
+                            <i class="fa-solid fa-camera mr-1"></i> Toggle Cam
+                        </button>
+                    </div>
+
+                    <!-- Camera Feed Simulator -->
+                    <div
+                        class="relative w-full aspect-square md:aspect-video rounded-lg overflow-hidden border-2 border-slate-700 bg-black mb-6 flex items-center justify-center">
+                        <video id="video-stream" autoplay playsinline class="w-full h-full object-cover hidden"
+                            style="transform: scaleX(-1);"></video>
+                        <canvas id="capture-canvas" class="hidden"></canvas>
+                        <img id="placeholder-stream"
+                            src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                            alt="Camera Feed" class="w-full h-full object-cover">
+
+                        <!-- Alignment Guide -->
+                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <div
+                                class="w-48 h-64 border-2 border-dashed border-blue-500/50 rounded-full flex items-center justify-center relative">
+                                <div
+                                    class="absolute -top-8 text-blue-400 text-xs font-bold tracking-widest bg-black/50 px-2 py-1 rounded">
+                                    ALINEAR ROSTRO</div>
+                            </div>
+                        </div>
+
+                        <!-- Scan Animation Effect -->
+                        <div
+                            class="absolute left-0 w-full h-1 bg-blue-500 opacity-50 shadow-[0_0_15px_rgba(59,130,246,1)] animate-[scan_2s_ease-in-out_infinite]">
+                        </div>
+                    </div>
+
+                    <!-- Extraction Status -->
+                    <div
+                        class="bg-slate-900 border border-slate-800 rounded-lg p-4 flex-1 flex flex-col justify-center">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs text-slate-400 font-mono">VECTOR_STATUS:</span>
+                            <span class="text-xs text-yellow-500 font-bold" id="vector-status">ESPERANDO CAPTURA</span>
+                        </div>
+                        <div class="w-full bg-slate-800 rounded-full h-1.5 mb-4">
+                            <div class="bg-blue-500 h-1.5 rounded-full" style="width: 0%" id="scan-progress"></div>
+                        </div>
+
+                        <button id="capture-btn" type="button"
+                            class="btn-transition w-full py-3 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white rounded-lg text-sm font-medium transition-colors flex justify-center items-center">
+                            <i class="fa-solid fa-face-viewfinder text-blue-400 mr-2 text-lg"></i> Extraer Vector Facial
+                            (NumPy)
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Keyframes for scanning line
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes scan {
+                0% { top: 10%; opacity: 0; }
+                10% { opacity: 0.8; }
+                90% { opacity: 0.8; }
+                100% { top: 90%; opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // UI Logic Toggles
+        function toggleAdditionalFields() {
+            const tipo = document.getElementById('f-tipo').value;
+            const secCasa = document.getElementById('section-casa');
+            const secStaff = document.getElementById('section-staff');
+
+            if (tipo === 'Staff') {
+                secCasa.classList.add('hidden');
+                secStaff.classList.remove('hidden');
+            } else {
+                secCasa.classList.remove('hidden');
+                secStaff.classList.add('hidden');
+            }
+        }
+
+        function toggleNewCasa() {
+            const check = document.getElementById('f-crear-casa').checked;
+            const exFields = document.getElementById('casa-existente-fields');
+            const newFields = document.getElementById('casa-nueva-fields');
+
+            if (check) {
+                exFields.classList.add('hidden');
+                newFields.classList.remove('hidden');
+            } else {
+                exFields.classList.remove('hidden');
+                newFields.classList.add('hidden');
+            }
+        }
+
+        let currentVector = null;
+        let stream = null;
+
+        const videoEl = document.getElementById('video-stream');
+        const placeholderEl = document.getElementById('placeholder-stream');
+        const canvasEl = document.getElementById('capture-canvas');
+        const cameraToggleBtn = document.getElementById('camera-toggle');
+
+        function stopVideo() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+                videoEl.classList.add('hidden');
+                placeholderEl.classList.remove('hidden');
+                cameraToggleBtn.innerHTML = '<i class="fa-solid fa-camera mr-1"></i> Toggle Cam';
+            }
+        }
+
+        cameraToggleBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (stream) {
+                stopVideo();
+            } else {
+                try {
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        throw new Error("El navegador está bloqueando la cámara. Asegúrate de abrir la página a través de http://127.0.0.1:5000 o localhost, no doble clic al archivo HTML.");
+                    }
+
+                    // Start robust camera selection to support OBS
+                    const devices = await navigator.mediaDevices.enumerateDevices();
+                    const videoDevices = devices.filter(device => device.kind === 'videoinput');
+
+                    let streamFound = false;
+                    for (let i = 0; i < videoDevices.length; i++) {
+                        try {
+                            stream = await navigator.mediaDevices.getUserMedia({
+                                video: { deviceId: { exact: videoDevices[i].deviceId } }
+                            });
+                            streamFound = true;
+                            break;
+                        } catch (err) {
+                            console.warn('Skipping unavailable camera:', videoDevices[i].label, err.message);
+                        }
+                    }
+
+                    if (!streamFound) {
+                        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                    }
+
+                    videoEl.srcObject = stream;
+                    videoEl.classList.remove('hidden');
+                    placeholderEl.classList.add('hidden');
+                    cameraToggleBtn.innerHTML = '<i class="fa-solid fa-video-slash mr-1"></i> Off Cam';
+
+                    // Asegurar que el video empiece a reproducirse
+                    videoEl.play().catch(err => {
+                        console.warn("Autoplay was blocked or failed:", err);
+                    });
+                } catch (err) {
+                    alert("Error al encender la cámara:\n\n" + err.message + "\n\n1. Verifica que la cámara (o tu OBS Virtual Camera) no esté ocupada por otra app.\n2. Abre el dashboard en Google Chrome usando http://localhost:5000");
+                }
+            }
+        });
+
+        // Ensure we stop camera if we navigate away
+        window.addEventListener('beforeunload', stopVideo);
+
+        // Process Face
+        document.getElementById('capture-btn').addEventListener('click', async function () {
+            if (!stream) {
+                alert("Por favor, enciende la cámara primero dándole a 'Toggle Cam'.");
+                return;
+            }
+
+            const btn = this;
+            const progress = document.getElementById('scan-progress');
+            const status = document.getElementById('vector-status');
+            const saveBtn = document.getElementById('save-btn');
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Procesando 128-d...';
+            status.textContent = "EXTRAYENDO FEATURES...";
+            status.className = "text-xs text-blue-400 font-bold animate-pulse";
+            progress.style.transition = "width 0.4s ease-in-out";
+            progress.style.width = "30%";
+
+            // Capture frame to canvas
+            canvasEl.width = videoEl.videoWidth;
+            canvasEl.height = videoEl.videoHeight;
+            canvasEl.getContext('2d').drawImage(videoEl, 0, 0, canvasEl.width, canvasEl.height);
+
+            // Convert to base64
+            const base64Image = canvasEl.toDataURL('image/jpeg');
+
+            try {
+                const response = await fetch('/api/extract_face', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ image: base64Image })
+                });
+
+                progress.style.width = "80%";
+
+                // Read raw text first to avoid crashing if server returns HTML or empty string
+                const rawText = await response.text();
+                let data = {};
+                try {
+                    data = JSON.parse(rawText);
+                } catch (parseError) {
+                    // If parsing failed, the server crashed with an HTML page or empty string
+                    console.error("Server returned non-JSON:", rawText);
+                    throw new Error("El servidor no devolvió JSON. Respuesta: " + (rawText ? rawText.substring(0, 100) : "Vacio"));
+                }
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Error del servidor');
+                }
+
+                currentVector = data.vector;
+
+                progress.style.width = "100%";
+                btn.innerHTML = '<i class="fa-solid fa-check mr-2 text-green-400"></i> Vector Generado';
+                status.textContent = "[ OK ] LISTO PARA GUARDAR";
+                status.className = "text-xs text-green-500 font-bold";
+                saveBtn.disabled = false;
+                saveBtn.classList.remove('bg-blue-600', 'hover:bg-blue-500');
+                saveBtn.classList.add('bg-green-600', 'hover:bg-green-500');
+
+                // We can shut down the camera now since we have the vector!
+                stopVideo();
+
+            } catch (error) {
+                alert("Error al extraer rostro. Nota: Puede que necesites ajustar la iluminación o acercar la cara.\n\nDetalle: " + error.message);
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-face-viewfinder text-blue-400 mr-2 text-lg"></i> Extraer Vector Facial (NumPy)';
+                status.textContent = "ERROR. INTENTE DE NUEVO";
+                status.className = "text-xs text-red-500 font-bold";
+                progress.style.width = "0%";
+            }
+        });
+
+        // Form Submit
+        document.getElementById('enrollment-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!currentVector) {
+                alert("Debe extraer el vector biométrico facial primero.");
+                return;
+            }
+
+            const formData = {
+                nombre_completo: document.getElementById('f-nombre').value,
+                tipo_persona: document.getElementById('f-tipo').value,
+                vector_facial: currentVector,
+
+                // Nuevos campos
+                id_casa: document.getElementById('f-casa')?.value || '',
+                crear_casa: document.getElementById('f-crear-casa')?.checked || false,
+                nombre_residente: document.getElementById('f-nombre-residente')?.value || '',
+                telefono_whatsapp: document.getElementById('f-whatsapp')?.value || '',
+
+                // Staff
+                empresa: document.getElementById('f-empresa')?.value || '',
+                hora_inicio: document.getElementById('f-hora-inicio')?.value || null,
+                hora_fin: document.getElementById('f-hora-fin')?.value || null,
+            };
+
+            const submitBtn = document.getElementById('save-btn');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Guardando...';
+
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Error en el servidor MySQL/SQLite');
+                }
+
+                alert("✅ La persona y su huella facial se han registrado correctamente en la base de datos.");
+                window.location.reload();
+            } catch (error) {
+                alert("Error al guardar: " + error.message);
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        });
+    </script>
+</body>
+
+</html>

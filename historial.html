@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S.I.V.A. - Historial</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 800: '#1e293b', 900: '#0f172a', 950: '#020617' },
+                        blue: { 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb' },
+                        red: { 400: '#f87171', 500: '#ef4444', 600: '#dc2626' }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body class="bg-slate-950 min-h-screen text-slate-50 font-[Inter] flex">
+
+    <!-- Sidebar -->
+    <aside class="w-64 glass-panel border-r border-slate-800 flex flex-col h-screen sticky top-0 hidden md:flex">
+        <div class="p-6 flex items-center mb-4">
+            <div
+                class="w-10 h-10 rounded-lg bg-blue-600 text-white flex items-center justify-center text-xl mr-3 shadow-lg">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+                <h2 class="font-bold text-lg tracking-wide">S.I.V.A.</h2>
+                <span class="text-xs text-slate-400">Admin Panel</span>
+            </div>
+        </div>
+
+        <nav class="flex-1 px-4 space-y-2">
+            <a href="admin.html"
+                class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors">
+                <i class="fa-solid fa-chart-line w-5"></i> Dashboard
+            </a>
+            <a href="monitor.html"
+                class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors">
+                <i class="fa-solid fa-video w-5"></i> Monitor en Vivo
+            </a>
+            <a href="registro.html"
+                class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors">
+                <i class="fa-solid fa-user-plus w-5"></i> Enrolamiento
+            </a>
+            <a href="camaras.html"
+                class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors">
+                <i class="fa-solid fa-camera-security w-5"></i> Gestión de Cámaras
+            </a>
+            <a href="historial.html"
+                class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg text-blue-400 bg-blue-600 bg-opacity-20 border-r-2 border-blue-500 transition-colors">
+                <i class="fa-solid fa-clock-rotate-left w-5"></i> Historial
+            </a>
+            <a href="blacklist.html" class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg border border-transparent text-red-500 hover:bg-red-900/20 hover:border-red-900/50 transition-colors mt-2">
+                <i class="fa-solid fa-skull-crossbones w-5"></i> Lista Negra
+            </a>
+            <a href="guardia.html" class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors border-t border-slate-800 mt-4 pt-4">
+                <i class="fa-solid fa-exchange-alt w-5"></i> Vista Guardia
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-slate-800 flex items-center justify-center">
+            <button id="logout-btn"
+                class="text-xs text-slate-500 hover:text-slate-300 transition-colors flex items-center">
+                <i class="fa-solid fa-right-from-bracket mr-2"></i> Cerrar Sesión
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden">
+        <!-- Header -->
+        <header
+            class="h-16 glass-panel border-b border-slate-800 flex items-center px-8 sticky top-0 z-10 justify-between">
+            <div class="flex items-center">
+                <i class="fa-solid fa-bars md:hidden text-slate-400 text-xl mr-4 cursor-pointer"></i>
+                <h1 class="text-xl font-semibold text-slate-100 flex items-center">
+                    <i class="fa-solid fa-database text-blue-500 mr-3"></i> Base de Datos: Detecciones
+                </h1>
+            </div>
+            <button class="text-slate-400 hover:text-white transition-colors text-sm flex items-center">
+                <i class="fa-solid fa-file-export mr-2"></i> Exportar CSV
+            </button>
+        </header>
+
+        <!-- Scrollable Content -->
+        <div class="flex-1 overflow-y-auto p-8">
+
+            <div class="glass-panel rounded-xl border border-slate-800 shadow-lg flex flex-col h-full bg-slate-900/50">
+
+                <!-- Filters Toolbar -->
+                <div
+                    class="p-5 border-b border-slate-800 flex flex-col md:flex-row gap-4 items-center justify-between bg-slate-900">
+
+                    <!-- Search Input -->
+                    <div class="relative w-full md:w-96">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-500"></i>
+                        <input type="text" id="search-input" placeholder="Buscar por nombre o casa..."
+                            class="glass-input w-full pl-10 pr-4 py-2 rounded-lg text-sm bg-slate-950 focus:outline-none focus:ring-1 focus:ring-blue-500 border-slate-700">
+                    </div>
+
+                    <div class="flex w-full md:w-auto gap-4">
+                        <!-- Date Picker Mock -->
+                        <div class="relative">
+                            <i class="fa-regular fa-calendar absolute left-3 top-2.5 text-slate-500"></i>
+                            <input type="date"
+                                class="glass-input pl-10 pr-4 py-2 rounded-lg text-sm bg-slate-950 focus:outline-none focus:ring-1 focus:ring-blue-500 border-slate-700 text-slate-300"
+                                style="color-scheme: dark;">
+                        </div>
+
+                        <!-- Type Filter -->
+                        <div class="relative">
+                            <i class="fa-solid fa-filter absolute left-3 top-2.5 text-slate-500 z-10"></i>
+                            <select id="type-filter"
+                                class="glass-input pl-10 pr-8 py-2 rounded-lg text-sm bg-slate-950 focus:outline-none focus:ring-1 focus:ring-blue-500 border-slate-700 appearance-none text-slate-300">
+                                <option value="all">Todos los Tipos</option>
+                                <option value="residente">Residentes</option>
+                                <option value="staff">Staff Interno</option>
+                                <option value="desconocido">Desconocidos (Alertas)</option>
+                            </select>
+                            <i
+                                class="fa-solid fa-chevron-down absolute right-3 top-3 text-slate-500 pointer-events-none text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Table -->
+                <div class="overflow-x-auto flex-1">
+                    <table class="w-full text-left text-sm whitespace-nowrap">
+                        <thead
+                            class="bg-slate-950/80 text-slate-400 sticky top-0 uppercase text-xs tracking-wider border-b border-slate-800">
+                            <tr>
+                                <th class="px-6 py-4 font-medium">ID Detección</th>
+                                <th class="px-6 py-4 font-medium">Persona Registrada</th>
+                                <th class="px-6 py-4 font-medium">Tipo / Casa</th>
+                                <th class="px-6 py-4 font-medium">Cámara Detección</th>
+                                <th class="px-6 py-4 font-medium">Fecha y Hora</th>
+                                <th class="px-6 py-4 font-medium text-center">Snapshot de IA</th>
+                                <th class="px-6 py-4 font-medium text-right">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body" class="divide-y divide-slate-800/50">
+                            <!-- Filas generadas dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination Footer -->
+                <div
+                    class="p-4 border-t border-slate-800 flex justify-between items-center bg-slate-900/80 rounded-b-xl">
+                    <span id="count-text" class="text-xs text-slate-500">Cargando...</span>
+                    <div class="flex space-x-1">
+                        <button
+                            class="px-3 py-1 rounded bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white transition-colors border border-slate-700 text-xs disabled:opacity-50"
+                            disabled>Ant.</button>
+                        <button
+                            class="px-3 py-1 rounded bg-blue-600 text-white font-medium border border-blue-500 text-xs">1</button>
+                        <button
+                            class="px-3 py-1 rounded bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white transition-colors border border-slate-700 text-xs">2</button>
+                        <button
+                            class="px-3 py-1 rounded bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white transition-colors border border-slate-700 text-xs">3</button>
+                        <button
+                            class="px-3 py-1 rounded bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white transition-colors border border-slate-700 text-xs">Sig.</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script src="js/app.js"></script>
+    <script>
+        let allDetections = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchDetections();
+
+            // Bind filters
+            document.getElementById('search-input').addEventListener('input', applyFilters);
+            document.getElementById('type-filter').addEventListener('change', applyFilters);
+        });
+
+        async function fetchDetections() {
+            try {
+                const res = await fetch('/api/detecciones');
+                const data = await res.json();
+                if (data.detecciones) {
+                    allDetections = data.detecciones;
+                    applyFilters();
+                }
+            } catch (err) {
+                console.error("Error cargando historial de detecciones:", err);
+            }
+        }
+
+        function applyFilters() {
+            const searchText = document.getElementById('search-input').value.toLowerCase();
+            const typeFilter = document.getElementById('type-filter').value.toLowerCase();
+
+            const filtered = allDetections.filter(d => {
+                const nameStr = (d.nombre || "Sin Identificar").toLowerCase();
+                const typeStr = (d.tipo_persona || 'desconocido').toLowerCase();
+                
+                const matchSearch = nameStr.includes(searchText);
+                const matchType = (typeFilter === 'all') || (typeStr === typeFilter);
+
+                return matchSearch && matchType;
+            });
+
+            renderTable(filtered);
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('history-table-body');
+            tbody.innerHTML = '';
+            
+            document.getElementById('count-text').textContent = `Mostrando ${data.length} detecciones`;
+
+            data.forEach(det => {
+                const type = (det.tipo_persona || 'desconocido').toLowerCase();
+                const name = det.nombre === "Desconocido" ? "Sin Identificar" : det.nombre;
+                
+                let iconUser = '';
+                let bgUser = '';
+                let badgeClass = '';
+                let extInfo = '';
+                let textColor = 'text-white';
+                let rowBgClass = 'hover:bg-slate-800/30 transition-colors';
+                
+                if (type === 'residente') {
+                    bgUser = 'bg-blue-500/10 border-blue-500/30';
+                    iconUser = 'fa-user text-blue-400';
+                    badgeClass = 'bg-blue-500/10 text-blue-400 border-blue-500/20';
+                    extInfo = det.nombre_residente ? `Casa: ${det.nombre_residente}` : `Casa ${det.id_casa || 'N/A'}`;
+                } else if (type === 'staff') {
+                    bgUser = 'bg-slate-500/10 border-slate-500/30';
+                    iconUser = 'fa-user-tag text-slate-400';
+                    badgeClass = 'bg-slate-700 text-slate-300 border-slate-600';
+                    extInfo = det.empresa || 'Staff Interno';
+                } else {
+                    rowBgClass = 'hover:bg-slate-800/30 transition-colors bg-red-900/5 group';
+                    textColor = 'text-red-400';
+                    bgUser = 'bg-red-500/10 border-red-500/50';
+                    iconUser = 'fa-user-secret text-red-400';
+                    badgeClass = 'bg-red-500/20 text-red-400 border-red-500/30 font-bold';
+                    extInfo = 'N/A';
+                }
+
+                // Split datetime
+                let dateStr = det.fecha_hora || '';
+                let datePart = dateStr.split(' ')[0] || '';
+                let timePart = dateStr.split(' ')[1] || '';
+
+                const tr = document.createElement('tr');
+                tr.className = `data-row ${rowBgClass}`;
+                tr.innerHTML = `
+                    <td class="px-6 py-4 font-mono ${type === 'desconocido' ? 'text-red-500/70' : 'text-slate-500'}">#DET-${det.id_deteccion}</td>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 rounded ${bgUser} border flex items-center justify-center mr-3">
+                                <i class="fa-solid ${iconUser}"></i>
+                            </div>
+                            <span class="font-medium ${textColor}">${name}${type === 'desconocido' ? ' (Alerta)' : ''}</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs border ${badgeClass} mr-2">${det.tipo_persona || 'Desconocido'}</span>
+                        <span class="text-slate-400 text-xs shadow-inner">${extInfo}</span>
+                    </td>
+                    <td class="px-6 py-4 text-slate-300">
+                        <i class="fa-solid fa-video text-slate-500 mr-2"></i>${det.camara_ubicacion || `Cam-${det.id_camara}`}
+                    </td>
+                    <td class="px-6 py-4 text-slate-400">
+                        ${datePart} <span class="text-slate-500 ml-1">${timePart}</span>
+                    </td>
+                    <td class="px-6 py-4 text-center">
+                        <button class="${type === 'desconocido' ? 'text-red-400 bg-red-500/10 px-2 rounded hover:text-white' : 'text-slate-500 hover:text-blue-400'} focus:outline-none" title="Ver captura">
+                            <i class="fa-solid fa-image"></i> ${type === 'desconocido' ? 'Ver Captura' : ''}
+                        </button>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <button class="text-slate-400 hover:text-blue-500 px-2"><i class="fa-solid fa-pen"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+    </script>
+</body>
+
+</html>

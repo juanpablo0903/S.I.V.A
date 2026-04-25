@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S.I.V.A. - Monitor en Vivo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 800: '#1e293b', 900: '#0f172a', 950: '#020617' },
+                        blue: { 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb' },
+                        red: { 400: '#f87171', 500: '#ef4444', 600: '#dc2626' }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body class="bg-slate-950 min-h-screen text-slate-50 font-[Inter] flex">
+
+    <!-- Sidebar -->
+    <aside class="w-64 glass-panel border-r border-slate-800 flex flex-col h-screen sticky top-0 hidden md:flex">
+        <div class="p-6 flex items-center mb-4">
+            <div
+                class="w-10 h-10 rounded-lg bg-red-600 text-white flex items-center justify-center text-xl mr-3 shadow-[0_0_15px_rgba(239,68,68,0.5)]">
+                <i class="fa-solid fa-video"></i>
+            </div>
+            <div>
+                <h2 class="font-bold text-lg tracking-wide">S.I.V.A.</h2>
+                <span class="text-xs text-red-400 font-bold animate-pulse">LIVE MONITOR</span>
+            </div>
+        </div>
+
+        <nav class="flex-1 px-4 space-y-2">
+            <a href="admin.html"
+                class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors">
+                <i class="fa-solid fa-chart-line w-5"></i> Dashboard
+            </a>
+            <a href="monitor.html"
+                class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors">
+                <i class="fa-solid fa-video w-5"></i> Monitor en Vivo
+            </a>
+            <a href="registro.html"
+                class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors">
+                <i class="fa-solid fa-user-plus w-5"></i> Enrolamiento
+            </a>
+            <a href="camaras.html"
+                class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors">
+                <i class="fa-solid fa-camera-security w-5"></i> Gestión de Cámaras
+            </a>
+            <a href="historial.html"
+                class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors">
+                <i class="fa-solid fa-clock-rotate-left w-5"></i> Historial de Detecciones
+            </a>
+            <a href="blacklist.html"
+                class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg border border-transparent text-red-500 hover:bg-red-900/20 hover:border-red-900/50 transition-colors mt-2">
+                <i class="fa-solid fa-skull-crossbones w-5"></i> Lista Negra
+            </a>
+            <a href="guardia.html"
+                class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors border-t border-slate-800 mt-4 pt-4">
+                <i class="fa-solid fa-exchange-alt w-5"></i> Vista Guardia
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-slate-800 flex items-center justify-center">
+            <button id="logout-btn"
+                class="text-xs text-slate-500 hover:text-slate-300 transition-colors flex items-center">
+                <i class="fa-solid fa-right-from-bracket mr-2"></i> Cerrar Sesión
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden">
+        <!-- Header -->
+        <header
+            class="h-16 glass-panel border-b border-slate-800 flex items-center justify-between px-6 sticky top-0 z-10">
+            <div class="flex items-center">
+                <i class="fa-solid fa-bars md:hidden text-slate-400 text-xl mr-4 cursor-pointer"></i>
+                <h1 class="text-xl font-semibold text-slate-100 flex items-center">
+                    Cámara Principal <span
+                        class="ml-3 px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 border border-slate-700 text-slate-300">Entrada
+                        Vehicular</span>
+                </h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <!-- Select Camera Dropdown -->
+                <div class="relative hidden sm:block">
+                    <i class="fa-solid fa-video absolute left-3 top-2 text-slate-500 text-xs"></i>
+                    <select id="camera-selector"
+                        class="glass-input pl-8 pr-8 py-1.5 rounded-lg text-xs bg-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500 appearance-none text-slate-300 font-semibold border-slate-700 cursor-pointer">
+                        <option value="">Cargando cámaras...</option>
+                    </select>
+                    <i
+                        class="fa-solid fa-chevron-down absolute right-3 top-2.5 text-slate-500 pointer-events-none text-[10px]"></i>
+                </div>
+                <div id="live-indicator"
+                    class="flex items-center text-red-500 font-bold text-xs tracking-widest bg-red-500/10 px-3 py-1.5 rounded-full border border-red-500/20 shadow-[0_0_10px_rgba(239,68,68,0.2)]">
+                    <span class="w-2 h-2 rounded-full bg-red-500 mr-2 animate-pulse-live"></span> REC / LIVE
+                </div>
+                <button id="camera-toggle"
+                    class="btn-transition py-1.5 px-4 rounded-lg text-xs font-semibold text-white bg-red-600 hover:bg-red-700 shadow-lg">
+                    <i class="fa-solid fa-video-slash mr-2"></i> Apagar Cámara
+                </button>
+            </div>
+        </header>
+
+        <!-- Monitor Layout Grid -->
+        <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+            <!-- Video Container Column -->
+            <div class="flex-1 p-6 flex flex-col bg-black/40">
+                <!-- 16:9 Aspect Ratio Container for Stream -->
+                <div
+                    class="relative w-full overflow-hidden rounded-xl border-2 border-slate-700 shadow-[0_0_30px_rgba(0,0,0,0.8)] flex-1 max-h-fit aspect-video bg-black flex items-center justify-center">
+
+                    <!-- Simulated Video Stream (Placeholder image) -->
+                    <video id="video-stream" autoplay playsinline
+                        class="w-full h-full object-cover opacity-90 transition-opacity duration-300"></video>
+                    <canvas id="capture-canvas" class="hidden"></canvas>
+
+                    <!-- Simulated OpenCV Overlay -->
+                    <div id="overlay-container" class="absolute inset-0 pointer-events-none">
+                        <!-- Crosshair UI -->
+                        <div class="absolute top-1/2 left-1/2 w-4 h-4 transform -translate-x-1/2 -translate-y-1/2">
+                            <div class="absolute top-1/2 left-[-10px] w-6 h-[1px] bg-white/20"></div>
+                            <div class="absolute top-1/2 right-[-10px] w-6 h-[1px] bg-white/20"></div>
+                            <div class="absolute top-[-10px] left-1/2 w-[1px] h-6 bg-white/20"></div>
+                            <div class="absolute bottom-[-10px] left-1/2 w-[1px] h-6 bg-white/20"></div>
+                        </div>
+                    </div>
+
+                    <!-- Overlay Data Info -->
+                    <div class="absolute top-4 left-4 text-xs font-mono text-white text-shadow space-y-1">
+                        <p class="bg-black/50 px-2 py-0.5 rounded text-green-400">FPS: 29.97 [OK]</p>
+                        <p class="bg-black/50 px-2 py-0.5 rounded" id="ov-time">--:--:--</p>
+                        <p class="bg-black/50 px-2 py-0.5 rounded text-blue-300">RES: 1920x1080</p>
+                    </div>
+
+                    <!-- Blacklist Alert Overlay -->
+                    <div id="blacklist-alert-overlay"
+                        class="hidden absolute inset-0 z-50 bg-red-600/90 flex flex-col items-center justify-center text-center p-8 backdrop-blur-md">
+                        <i class="fa-solid fa-triangle-exclamation text-7xl text-white mb-6 animate-pulse"></i>
+                        <h1 class="text-3xl md:text-5xl font-black text-white uppercase tracking-widest mb-4">ALERTA
+                            LISTA NEGRA</h1>
+                        <h2 id="bl-name" class="text-2xl md:text-3xl font-bold text-red-200 mb-8 mt-2">--</h2>
+
+                        <div
+                            class="bg-black/50 p-6 rounded-2xl border-2 border-red-400 w-full max-w-2xl text-left shadow-2xl">
+                            <div class="mb-4">
+                                <span class="text-red-300 font-bold uppercase text-xs tracking-wider block mb-1">Motivo
+                                    de Alerta</span>
+                                <p id="bl-motivo" class="text-white text-xl font-medium">--</p>
+                            </div>
+                            <div class="mb-4">
+                                <span class="text-red-300 font-bold uppercase text-xs tracking-wider block mb-1">Nivel
+                                    de Riesgo</span>
+                                <span id="bl-riesgo"
+                                    class="inline-block bg-red-500 text-white font-bold px-3 py-1 rounded text-lg uppercase tracking-wide">--</span>
+                            </div>
+                            <div>
+                                <span
+                                    class="text-red-300 font-bold uppercase text-xs tracking-wider block mb-1">Protocolo
+                                    Operativo de Emergencia</span>
+                                <p id="bl-instrucciones"
+                                    class="text-white text-xl font-black bg-red-950/80 p-4 border border-red-500 rounded">
+                                    --</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Footer Video Controls -->
+                <div class="mt-4 flex justify-between items-center bg-slate-900 border border-slate-800 rounded-lg p-3">
+                    <div class="flex space-x-2">
+                        <button
+                            class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded text-xs transition-colors"><i
+                                class="fa-solid fa-camera mr-1"></i> Captura</button>
+                        <button
+                            class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded text-xs transition-colors"><i
+                                class="fa-solid fa-expand mr-1"></i> Pantalla Completa</button>
+                    </div>
+                    <div class="text-xs text-slate-400">
+                        <span id="camera-status">Estado: Activa</span> | Latencia: 12ms
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-time Event Log Sidebar -->
+            <div class="w-full lg:w-80 border-l border-slate-800 bg-slate-900/50 flex flex-col">
+                <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-900 sticky top-0">
+                    <h3 class="font-semibold text-sm text-slate-200"><i
+                            class="fa-solid fa-list-ul text-blue-500 mr-2"></i> Bitácora en Vivo</h3>
+                    <span class="w-2 h-2 rounded-full bg-green-500 animate-ping" title="Sincronizando..."></span>
+                </div>
+
+                <div class="flex-1 overflow-y-auto p-4 space-y-3" id="live-log">
+
+                    <!-- Alert Event -->
+                    <div
+                        class="glass-panel p-3 border border-red-500/40 rounded bg-red-900/10 shadow-[inset_4px_0_0_rgba(239,68,68,1)] transform transition-transform animate-slide-in">
+                        <div class="flex justify-between items-start mb-1">
+                            <span class="text-xs font-bold text-red-500">ALERTA</span>
+                            <span class="text-[10px] text-slate-400">Ahora mismo</span>
+                        </div>
+                        <p class="text-sm text-slate-200">Rostro Desconocido detectado. Confianza: 92%</p>
+                    </div>
+
+                    <!-- Standard Event -->
+                    <div
+                        class="glass-panel p-3 border border-slate-700 rounded shadow-[inset_4px_0_0_rgba(59,130,246,1)] transform transition-transform animate-slide-in">
+                        <div class="flex justify-between items-start mb-1">
+                            <span class="text-xs font-bold text-blue-400">INGRESO</span>
+                            <span class="text-[10px] text-slate-400">Hace 2 min</span>
+                        </div>
+                        <p class="text-sm text-slate-200">Carlos Mendoza (Residente C-42)</p>
+                    </div>
+
+                    <!-- Staff Event -->
+                    <div
+                        class="glass-panel p-3 border border-slate-700 rounded shadow-[inset_4px_0_0_rgba(148,163,184,1)] transform transition-transform">
+                        <div class="flex justify-between items-start mb-1">
+                            <span class="text-xs font-bold text-slate-400">REGISTRO</span>
+                            <span class="text-[10px] text-slate-400">Hace 15 min</span>
+                        </div>
+                        <p class="text-sm text-slate-200">Staff de limpieza identificado.</p>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Set Overlay Time
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('ov-time').textContent = now.toISOString().replace('T', ' ').substring(0, 19);
+        }, 1000);
+
+        // Simple animation CSS for slide-in
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes slide-in {
+                from { opacity: 0; transform: translateX(20px); }
+                to { opacity: 1; transform: translateX(0); }
+            }
+            .animate-slide-in {
+                animation: slide-in 0.3s ease-out forwards;
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Fetch Real Cameras from Database
+        let pollingInterval = null;
+        let stream = null;
+        const videoStream = document.getElementById('video-stream');
+        const overlayContainer = document.getElementById('overlay-container');
+        const captureCanvas = document.getElementById('capture-canvas');
+
+        document.getElementById('camera-toggle').addEventListener('click', async (e) => {
+            const btn = e.currentTarget;
+            if (stream) {
+                // Stop camera
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+                videoStream.srcObject = null;
+                btn.innerHTML = '<i class="fa-solid fa-video mr-2"></i> Encender Webcam';
+                btn.classList.replace('bg-red-600', 'bg-blue-600');
+                btn.classList.replace('hover:bg-red-700', 'hover:bg-blue-700');
+                if (pollingInterval) clearInterval(pollingInterval);
+                clearOverlays();
+            } else {
+                try {
+                    // Start robust camera selection to support OBS
+                    const devices = await navigator.mediaDevices.enumerateDevices();
+                    const videoDevices = devices.filter(device => device.kind === 'videoinput');
+
+                    let streamFound = false;
+                    for (let i = 0; i < videoDevices.length; i++) {
+                        try {
+                            stream = await navigator.mediaDevices.getUserMedia({
+                                video: { deviceId: { exact: videoDevices[i].deviceId } }
+                            });
+                            streamFound = true;
+                            break;
+                        } catch (err) {
+                            console.warn('Skipping unavailable camera:', videoDevices[i].label, err.message);
+                        }
+                    }
+
+                    if (!streamFound) {
+                        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                    }
+
+                    videoStream.srcObject = stream;
+                    videoStream.style.opacity = '0.9';
+                    btn.innerHTML = '<i class="fa-solid fa-video-slash mr-2"></i> Apagar Cámara';
+                    btn.classList.replace('bg-blue-600', 'bg-red-600');
+                    btn.classList.replace('hover:bg-blue-700', 'hover:bg-red-700');
+                    startFaceRecognitionPolling();
+                } catch (err) {
+                    alert("Error webcam: " + err.message + "\nAsegúrate de tener permisos o usar OBS Virtual Camera.");
+                }
+            }
+        });
+
+        function clearOverlays() {
+            const boxes = overlayContainer.querySelectorAll('.face-box');
+            boxes.forEach(b => b.remove());
+        }
+
+        async function processFrame() {
+            if (!stream || videoStream.videoWidth === 0) return;
+
+            // Capture frame via canvas
+            captureCanvas.width = videoStream.videoWidth;
+            captureCanvas.height = videoStream.videoHeight;
+            const ctx = captureCanvas.getContext('2d');
+            ctx.drawImage(videoStream, 0, 0, captureCanvas.width, captureCanvas.height);
+
+            // To base64 (jpeg, low quality for speed)
+            const base64Image = captureCanvas.toDataURL('image/jpeg', 0.8);
+
+            // Get selected camera ID
+            const selector = document.getElementById('camera-selector');
+            const camId = selector && selector.value ? parseInt(selector.value) : 1;
+
+            try {
+                const response = await fetch('/api/recognize', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ image: base64Image, id_camara: camId })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    renderBoundingBoxes(data.faces || []);
+                }
+            } catch (err) {
+                console.error("Frame recognition error:", err);
+            }
+        }
+
+        function renderBoundingBoxes(faces) {
+            clearOverlays();
+
+            // Get actual rendered dimensions versus raw video dimensions
+            const rect = videoStream.getBoundingClientRect();
+            // Object-fit cover makes this tricky to perfectly map, but let's assume it matches roughly inside aspect-video.
+            // If aspect ratio of video stream matches aspect video, simple scale works:
+            const scaleX = rect.width / videoStream.videoWidth;
+            const scaleY = rect.height / videoStream.videoHeight;
+
+            let blacklistTriggeredThisFrame = false;
+
+            faces.forEach(face => {
+                const [top_y, right_x, bottom_y, left_x] = face.box; // backend is (top, right, bottom, left)
+
+                const isBlacklist = face.type === 'Lista_Negra';
+                const isKnown = face.id !== null && !isBlacklist;
+
+                const colorClass = isBlacklist ? "border-red-600 border-[5px]" : (isKnown ? "border-green-500" : "border-red-500");
+                const bgClass = isBlacklist ? "bg-red-600/30" : (isKnown ? "bg-green-500/10" : "bg-red-500/10");
+                const textBgClass = isBlacklist ? "bg-red-600 text-white text-[12px] font-black uppercase" : (isKnown ? "bg-green-500" : "bg-red-600 text-white");
+                const dropShadow = isBlacklist ? "rgba(220,38,38,0.8)" : (isKnown ? "rgba(34,197,94,0.3)" : "rgba(239,68,68,0.5)");
+
+                const labelText = isBlacklist ? `¡ALERTA!: ${face.name}` : (isKnown ? `ID: ${face.id || '-'} (${face.confidence}%) ${face.name}` : `DESCONOCIDO`);
+
+                if (isBlacklist) {
+                    blacklistTriggeredThisFrame = true;
+                    if (face.blacklist_info) {
+                        document.getElementById('bl-name').textContent = face.name;
+                        document.getElementById('bl-motivo').textContent = face.blacklist_info.motivo_exclusion || 'Desconocido';
+                        document.getElementById('bl-riesgo').textContent = face.blacklist_info.nivel_riesgo || 'ALTO';
+                        document.getElementById('bl-instrucciones').textContent = face.blacklist_info.instrucciones_guardia || 'Detener acceso e informar.';
+                    }
+                }
+
+                const boxTop = top_y * scaleY;
+                const boxLeft = left_x * scaleX;
+                const boxW = (right_x - left_x) * scaleX;
+                const boxH = (bottom_y - top_y) * scaleY;
+
+                const box = document.createElement('div');
+                box.className = `face-box absolute border-2 ${colorClass} ${bgClass} p-1 flex flex-col justify-between`;
+                box.style.top = `${boxTop}px`;
+                box.style.left = `${boxLeft}px`;
+                box.style.width = `${boxW}px`;
+                box.style.height = `${boxH}px`;
+                box.style.boxShadow = `0 0 10px ${dropShadow}`;
+
+                box.innerHTML = `
+                    <span class="absolute -top-6 left-0 ${textBgClass} text-white text-[10px] font-bold px-1 py-0.5 rounded-t whitespace-nowrap ${isBlacklist ? 'animate-pulse shadow-lg' : ''}">${labelText}</span>
+                    <div class="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-white/50"></div>
+                    <div class="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-white/50"></div>
+                    <div class="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-white/50"></div>
+                    <div class="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-white/50"></div>
+                `;
+
+                overlayContainer.appendChild(box);
+
+                // If we found someone known, maybe append log entry
+                if (isKnown) logEvent(face);
+            });
+
+            // Handle full-screen modal visibility
+            const bsAlertLayer = document.getElementById('blacklist-alert-overlay');
+            if (bsAlertLayer) {
+                if (blacklistTriggeredThisFrame) {
+                    bsAlertLayer.classList.remove('hidden');
+                } else {
+                    bsAlertLayer.classList.add('hidden');
+                }
+            }
+        }
+
+        let lastLoggedNames = new Set();
+        function logEvent(face) {
+            if (lastLoggedNames.has(face.name)) return;
+            lastLoggedNames.add(face.name);
+            // clear it after 10secs so we log them again if they leave/re-enter
+            setTimeout(() => lastLoggedNames.delete(face.name), 10000);
+
+            const logDiv = document.getElementById('live-log');
+            const entryDiv = document.createElement('div');
+            entryDiv.className = "glass-panel p-3 border border-slate-700 rounded shadow-[inset_4px_0_0_rgba(59,130,246,1)] transform transition-transform animate-slide-in mb-3";
+            entryDiv.innerHTML = `
+                <div class="flex justify-between items-start mb-1">
+                    <span class="text-xs font-bold text-blue-400">INGRESO</span>
+                    <span class="text-[10px] text-slate-400">Ahora mismo</span>
+                </div>
+                <p class="text-sm text-slate-200">${face.name}</p>
+            `;
+            logDiv.insertBefore(entryDiv, logDiv.firstChild);
+        }
+
+        function startFaceRecognitionPolling() {
+            pollingInterval = setInterval(processFrame, 1500); // 1.5 seconds interval
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const selector = document.getElementById('camera-selector');
+            const camLabelName = document.querySelector('h1.text-xl');
+
+            try {
+                const res = await fetch('/api/camaras');
+                const data = await res.json();
+                selector.innerHTML = '';
+
+                if (data.camaras && data.camaras.length > 0) {
+                    let firstActive = null;
+
+                    data.camaras.forEach((cam, index) => {
+                        const opt = document.createElement('option');
+                        opt.value = cam.id_camara;
+                        opt.setAttribute('data-name', `Cámara #${cam.id_camara}`);
+                        opt.setAttribute('data-loc', cam.ubicacion_fisica);
+                        opt.setAttribute('data-estado', cam.estado);
+
+                        opt.textContent = `Cam ${cam.id_camara}: ${cam.ubicacion_fisica}`;
+                        selector.appendChild(opt);
+
+                        if (!firstActive && cam.estado === 'Activa') {
+                            firstActive = opt;
+                        }
+                    });
+
+                    const initialOpt = firstActive || selector.options[0];
+                    selector.value = initialOpt.value;
+                    activateCameraView(initialOpt);
+
+                } else {
+                    selector.innerHTML = '<option value="">Sin Cámaras</option>';
+                    camLabelName.innerHTML = `Sin Conexión <span class="ml-3 px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 border border-slate-700 text-slate-300">Vacío</span>`;
+                    document.getElementById('camera-status').textContent = 'Estado: Sin Cámaras en DB';
+                }
+
+            } catch (e) {
+                console.error("Error loading cameras:", e);
+                selector.innerHTML = '<option value="">Error DB</option>';
+            }
+        });
+
+        function activateCameraView(selectedOption) {
+            if (!selectedOption) return;
+            const camLabelName = document.querySelector('h1.text-xl');
+            const camStatus = document.getElementById('camera-status');
+            const statusIndicator = document.getElementById('live-indicator');
+
+            const newName = selectedOption.getAttribute('data-name');
+            const newLoc = selectedOption.getAttribute('data-loc');
+            const estado = selectedOption.getAttribute('data-estado');
+
+            camLabelName.innerHTML = `${newName} <span class="ml-3 px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 border border-slate-700 text-slate-300">${newLoc}</span>`;
+            camStatus.textContent = `Estado simulado: ${estado.toUpperCase()}`;
+
+            if (estado === 'Inactiva') {
+                statusIndicator.className = "flex items-center text-slate-500 font-bold text-xs tracking-widest bg-slate-500/10 px-3 py-1.5 rounded-full border border-slate-500/20";
+                statusIndicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-500 mr-2"></span> OFFLINE';
+            } else {
+                statusIndicator.className = "flex items-center text-red-500 font-bold text-xs tracking-widest bg-red-500/10 px-3 py-1.5 rounded-full border border-red-500/20 shadow-[0_0_10px_rgba(239,68,68,0.2)]";
+                statusIndicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-500 mr-2 animate-pulse-live"></span> REC / LIVE';
+            }
+        }
+
+        // Camera Switching Logic
+        const cameraSelector = document.getElementById('camera-selector');
+        if (cameraSelector) {
+            cameraSelector.addEventListener('change', function () {
+                const selectedOption = this.options[this.selectedIndex];
+                activateCameraView(selectedOption);
+            });
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S.I.V.A. - Gestión de Cámaras</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 800: '#1e293b', 900: '#0f172a', 950: '#020617' },
+                        blue: { 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb' },
+                        red: { 400: '#f87171', 500: '#ef4444', 600: '#dc2626' }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-slate-950 min-h-screen text-slate-50 font-[Inter] flex">
+
+    <!-- Sidebar -->
+    <aside class="w-64 glass-panel border-r border-slate-800 flex flex-col h-screen sticky top-0 hidden md:flex">
+        <div class="p-6 flex items-center mb-4">
+            <div class="w-10 h-10 rounded-lg bg-blue-600 text-white flex items-center justify-center text-xl mr-3 shadow-lg">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+                <h2 class="font-bold text-lg tracking-wide">S.I.V.A.</h2>
+                <span class="text-xs text-slate-400">Admin Panel</span>
+            </div>
+        </div>
+
+        <nav class="flex-1 px-4 space-y-2">
+            <a href="admin.html" class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors">
+                <i class="fa-solid fa-chart-line w-5"></i> Dashboard
+            </a>
+            <a href="monitor.html" class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors">
+                <i class="fa-solid fa-video w-5"></i> Monitor en Vivo
+            </a>
+            <a href="registro.html" class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors">
+                <i class="fa-solid fa-user-plus w-5"></i> Enrolamiento
+            </a>
+            <a href="camaras.html" class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg text-blue-400 bg-blue-600 bg-opacity-20 border-r-2 border-blue-500 transition-colors">
+                <i class="fa-solid fa-camera-security w-5"></i> Gestión de Cámaras
+            </a>
+            <a href="historial.html" class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors">
+                <i class="fa-solid fa-clock-rotate-left w-5"></i> Historial de Detecciones
+            </a>
+            <a href="blacklist.html" class="sidebar-nav-link flex items-center px-4 py-3 text-sm rounded-lg border border-transparent text-red-500 hover:bg-red-900/20 hover:border-red-900/50 transition-colors mt-2">
+                <i class="fa-solid fa-skull-crossbones w-5"></i> Lista Negra
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-slate-800 flex items-center justify-center">
+            <button id="logout-btn" class="text-xs text-slate-500 hover:text-slate-300 transition-colors flex items-center">
+                <i class="fa-solid fa-right-from-bracket mr-2"></i> Cerrar Sesión
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden">
+        <!-- Header -->
+        <header class="h-16 glass-panel border-b border-slate-800 flex items-center px-8 sticky top-0 z-10">
+            <i class="fa-solid fa-bars md:hidden text-slate-400 text-xl mr-4 cursor-pointer"></i>
+            <h1 class="text-xl font-semibold text-slate-100 flex items-center">
+                <i class="fa-solid fa-camera-security text-blue-500 mr-3"></i> Cámaras del Perímetro
+            </h1>
+        </header>
+
+        <!-- Scrollable Content -->
+        <div class="flex-1 overflow-y-auto p-8">
+            <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- Left: Form Input -->
+                <div class="glass-panel p-8 rounded-xl border border-slate-800 shadow-lg h-fit lg:col-span-1">
+                    <h2 class="text-lg font-medium text-white mb-6 border-b border-slate-800 pb-4">
+                        Registrar / Editar Cámara
+                    </h2>
+                    
+                    <form id="camara-form" class="space-y-6">
+                        <input type="hidden" id="c-id">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Ubicación Física</label>
+                            <div class="relative">
+                                <i class="fa-solid fa-map-location-dot absolute left-3 top-3 text-slate-500"></i>
+                                <input id="c-ubicacion" type="text" required class="glass-input w-full pl-10 pr-3 py-2.5 rounded-lg text-sm bg-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500" placeholder="Ej. Puerta Principal Norte">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Estado Activo</label>
+                            <div class="relative">
+                                <i class="fa-solid fa-power-off absolute left-3 top-3 text-slate-500 z-10"></i>
+                                <select id="c-estado" required class="glass-input w-full pl-10 pr-10 py-2.5 rounded-lg text-sm bg-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500 appearance-none">
+                                    <option value="Activa">Activa (Capturando)</option>
+                                    <option value="Inactiva">Inactiva (Mantenimiento)</option>
+                                </select>
+                                <i class="fa-solid fa-chevron-down absolute right-3 top-3 text-slate-500 pointer-events-none"></i>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-3 mt-6">
+                            <button type="submit" class="btn-transition flex-1 flex justify-center py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-500" id="save-btn">
+                                <i class="fa-solid fa-floppy-disk mr-2"></i> Guardar
+                            </button>
+                            <button type="button" onclick="resetForm()" class="btn-transition py-2.5 px-4 rounded-lg text-sm font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 hidden" id="cancel-btn">
+                                Cancelar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Right: Cam List -->
+                <div class="glass-panel p-8 rounded-xl border border-slate-800 shadow-lg lg:col-span-2">
+                    <div class="flex justify-between items-center border-b border-slate-800 pb-4 mb-6">
+                        <h2 class="text-lg font-medium text-white">Inventario de Cámaras</h2>
+                        <button onclick="loadCameras()" class="btn-transition text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded transition-colors">
+                            <i class="fa-solid fa-rotate-right mr-1"></i> Refrescar
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="text-slate-400 text-xs border-b border-slate-800 bg-slate-900/50">
+                                    <th class="p-4 font-semibold rounded-tl-lg">ID</th>
+                                    <th class="p-4 font-semibold">Ubicación Física</th>
+                                    <th class="p-4 font-semibold">Estado</th>
+                                    <th class="p-4 font-semibold text-right rounded-tr-lg">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="camaras-table-body" class="text-sm">
+                                <!-- Filas dinámicas -->
+                                <tr>
+                                    <td colspan="4" class="p-8 text-center text-slate-500">
+                                        <i class="fa-solid fa-spinner fa-spin mr-2"></i> Cargando cámaras...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', loadCameras);
+
+        async function loadCameras() {
+            const tbody = document.getElementById('camaras-table-body');
+            try {
+                const res = await fetch('/api/camaras');
+                const data = await res.json();
+                
+                if (data.camaras.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-slate-500">No hay cámaras registradas.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = '';
+                data.camaras.forEach(cam => {
+                    const statusClass = cam.estado === 'Activa' ? 'bg-green-500/10 text-green-400 border-green-500/20' : 'bg-red-500/10 text-red-400 border-red-500/20';
+                    const statusIcon = cam.estado === 'Activa' ? 'fa-video' : 'fa-video-slash';
+                    
+                    tbody.innerHTML += `
+                        <tr class="border-b border-slate-800/50 hover:bg-slate-800/30 transition-colors">
+                            <td class="p-4 font-mono text-slate-400 w-16">#${cam.id_camara}</td>
+                            <td class="p-4 text-slate-200 font-medium">${cam.ubicacion_fisica}</td>
+                            <td class="p-4">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-medium border flex w-fit items-center ${statusClass}">
+                                    <i class="fa-solid ${statusIcon} mr-1.5"></i> ${cam.estado}
+                                </span>
+                            </td>
+                            <td class="p-4 text-right">
+                                <button onclick="editCamera(${cam.id_camara}, '${cam.ubicacion_fisica}', '${cam.estado}')" class="text-blue-400 hover:text-blue-300 mx-2 transition-colors">
+                                    <i class="fa-regular fa-pen-to-square"></i>
+                                </button>
+                                <button onclick="deleteCamera(${cam.id_camara})" class="text-red-400 hover:text-red-300 transition-colors">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            } catch (error) {
+                tbody.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-red-400">Error al cargar datos.</td></tr>`;
+            }
+        }
+
+        function editCamera(id, ubicacion, estado) {
+            document.getElementById('c-id').value = id;
+            document.getElementById('c-ubicacion').value = ubicacion;
+            document.getElementById('c-estado').value = estado;
+            document.getElementById('save-btn').innerHTML = '<i class="fa-solid fa-pen mr-2"></i> Actualizar';
+            document.getElementById('cancel-btn').classList.remove('hidden');
+        }
+
+        function resetForm() {
+            document.getElementById('c-id').value = '';
+            document.getElementById('c-ubicacion').value = '';
+            document.getElementById('c-estado').value = 'Activa';
+            document.getElementById('save-btn').innerHTML = '<i class="fa-solid fa-floppy-disk mr-2"></i> Guardar';
+            document.getElementById('cancel-btn').classList.add('hidden');
+        }
+
+        document.getElementById('camara-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('c-id').value;
+            const ubicacion = document.getElementById('c-ubicacion').value;
+            const estado = document.getElementById('c-estado').value;
+
+            const payload = { ubicacion_fisica: ubicacion, estado: estado };
+            const method = id ? 'PUT' : 'POST';
+            const url = id ? '/api/camaras/' + id : '/api/camaras';
+
+            try {
+                const res = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (res.ok) {
+                    resetForm();
+                    loadCameras();
+                } else {
+                    alert("Error guardando cámara");
+                }
+            } catch (error) {
+                alert(error);
+            }
+        });
+
+        async function deleteCamera(id) {
+            if(confirm("¿Estás seguro de querer eliminar esta cámara del sistema? Se borrará su historial por cascada.")) {
+                try {
+                    await fetch('/api/camaras/' + id, { method: 'DELETE' });
+                    loadCameras();
+                } catch (e) {
+                    alert("Error: " + e.message);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
